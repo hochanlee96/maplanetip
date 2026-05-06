@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:mapleplanet.co.kr)",
+      "WebFetch(domain:matip.kr)",
+      "Bash(npx create-next-app@latest *)",
+      "Bash(mkdir -p /tmp/maplanet-backup)",
+      "Bash(mv maplanet.md 플래닛스텟예시.csv /tmp/maplanet-backup/)"
+    ]
+  }
+}
