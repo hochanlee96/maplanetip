@@ -373,51 +373,49 @@ export default function Home() {
         <div className="fixed inset-0 z-10" onClick={() => { setBuildMenuOpen(false); setSavingBuild(false); }} />
       )}
 
-      <main className="max-w-7xl mx-auto px-4 py-5">
-        <div className="flex flex-col lg:flex-row gap-6">
-
-          {/* ── Left: Inputs + Avatar ── */}
-          <div className="flex-1 min-w-0 space-y-4">
-            {/* Character stats */}
-            <Card>
-              <CardHeader className="pb-2 pt-3 px-4">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <span>👤</span>
-                  <span>캐릭터 순스텟</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-4 pb-3 space-y-4">
-                <div className="grid grid-cols-3 gap-4">
-                  <StatInput label="캐릭터 레벨" value={characterLevel} onChange={handleLevelChange} placeholder="레벨" />
-                  <StatInput label="순인트 (Pure INT)" value={pureInt} onChange={handlePureIntChange} placeholder="직접 찍은 INT" />
-                  <StatInput label="순럭 (Pure LUK)" value={pureLuk} onChange={handlePureLukChange} placeholder="직접 찍은 LUK" />
+      <main className="max-w-7xl mx-auto px-4 py-5 space-y-4">
+        {/* Stats card — full width above everything */}
+        <Card>
+          <CardHeader className="pb-2 pt-3 px-4">
+            <CardTitle className="text-sm flex items-center gap-2">
+              <span>👤</span>
+              <span>캐릭터 순스텟</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-4 pb-3 space-y-4">
+            <div className="grid grid-cols-3 gap-4">
+              <StatInput label="캐릭터 레벨" value={characterLevel} onChange={handleLevelChange} placeholder="레벨" />
+              <StatInput label="순인트 (Pure INT)" value={pureInt} onChange={handlePureIntChange} placeholder="직접 찍은 INT" />
+              <StatInput label="순럭 (Pure LUK)" value={pureLuk} onChange={handlePureLukChange} placeholder="직접 찍은 LUK" />
+            </div>
+            {characterLevel > 0 && (() => {
+              const totalAP = calcTotalAP(characterLevel)!;
+              const used = (pureInt - 13) + (pureLuk - 4);
+              const remaining = totalAP - used;
+              return (
+                <div className="text-xs text-muted-foreground">
+                  AP: 사용 {used} / 총 {totalAP}
+                  {remaining > 0 && <span className="ml-1.5 text-[var(--gold)]">({remaining} 미배분)</span>}
                 </div>
-                {characterLevel > 0 && (() => {
-                  const totalAP = calcTotalAP(characterLevel)!;
-                  const used = (pureInt - 13) + (pureLuk - 4);
-                  const remaining = totalAP - used;
-                  return (
-                    <div className="text-xs text-muted-foreground">
-                      AP: 사용 {used} / 총 {totalAP}
-                      {remaining > 0 && <span className="ml-1.5 text-[var(--gold)]">({remaining} 미배분)</span>}
-                    </div>
-                  );
-                })()}
-                <div>
-                  <p className="text-xs text-muted-foreground mb-2">스킬 버프</p>
-                  <SkillBuffPanel
-                    meditationLevel={meditationLevel}
-                    mapleHeroLevel={mapleHeroLevel}
-                    onMeditationChange={setMeditationLevel}
-                    onMapleHeroChange={setMapleHeroLevel}
-                  />
-                </div>
-              </CardContent>
-            </Card>
+              );
+            })()}
+            <div>
+              <p className="text-xs text-muted-foreground mb-2">스킬 버프</p>
+              <SkillBuffPanel
+                meditationLevel={meditationLevel}
+                mapleHeroLevel={mapleHeroLevel}
+                onMeditationChange={setMeditationLevel}
+                onMapleHeroChange={setMapleHeroLevel}
+              />
+            </div>
+          </CardContent>
+        </Card>
 
-            <Separator />
+        <Separator />
 
-            {/* Avatar Equipment Window */}
+        <div className="flex flex-col lg:flex-row gap-6 items-start">
+          {/* Avatar window */}
+          <div className="space-y-4">
             <div>
               <h2 className="text-sm font-semibold text-muted-foreground mb-3 flex items-center gap-1.5">
                 <span>🎽</span>
@@ -435,42 +433,10 @@ export default function Home() {
                 onSaveAll={saveAllItems}
               />
             </div>
-
-            {/* Item cards for editing */}
-            {items.length > 0 && (
-              <>
-                <Separator />
-                <div>
-                  <h2 className="text-sm font-semibold text-muted-foreground mb-3 flex items-center gap-1.5">
-                    <span>🎒</span>
-                    <span>장착 아이템</span>
-                    <span className="text-xs font-normal">({items.length}개)</span>
-                  </h2>
-                  <div className="space-y-2">
-                    {items.map((item) => {
-                      const r = equipResultById.get(item.id);
-                      return (
-                        <ItemCard
-                          key={item.id}
-                          item={item}
-                          equipped={r ? r.canEquip : null}
-                          isConflict={result.conflictIds.has(item.id)}
-                          equipOrder={r?.order}
-                          effectiveLuk={r?.effectiveLukAtCheck}
-                          onEdit={() => openEditDialog(item)}
-                          onRemove={() => removeItem(item.id)}
-                          onSave={() => saveItemToLibrary(item)}
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
-              </>
-            )}
           </div>
 
-          {/* ── Right: Results ── */}
-          <div className="lg:w-72 xl:w-80">
+          {/* Result panel — fills space to the right of avatar */}
+          <div className="flex-1 min-w-0">
             <div className="lg:sticky lg:top-16">
               <h2 className="text-sm font-semibold text-muted-foreground mb-3 flex items-center gap-1.5">
                 <span>📊</span>
@@ -480,6 +446,38 @@ export default function Home() {
             </div>
           </div>
         </div>
+
+        {/* Item cards — full width below */}
+        {items.length > 0 && (
+          <>
+            <Separator />
+            <div>
+              <h2 className="text-sm font-semibold text-muted-foreground mb-3 flex items-center gap-1.5">
+                <span>🎒</span>
+                <span>장착 아이템</span>
+                <span className="text-xs font-normal">({items.length}개)</span>
+              </h2>
+              <div className="space-y-2">
+                {items.map((item) => {
+                  const r = equipResultById.get(item.id);
+                  return (
+                    <ItemCard
+                      key={item.id}
+                      item={item}
+                      equipped={r ? r.canEquip : null}
+                      isConflict={result.conflictIds.has(item.id)}
+                      equipOrder={r?.order}
+                      effectiveLuk={r?.effectiveLukAtCheck}
+                      onEdit={() => openEditDialog(item)}
+                      onRemove={() => removeItem(item.id)}
+                      onSave={() => saveItemToLibrary(item)}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          </>
+        )}
       </main>
 
       <footer className="border-t border-border mt-16 py-4 text-center text-xs text-muted-foreground">
