@@ -182,3 +182,13 @@
     color: var(--unequipped);
   }
 }
+
+/* Bump small text sizes for readability — outside @layer to override Tailwind utilities */
+.text-xs {
+  font-size: 0.8125rem; /* 13px, up from 12px */
+  line-height: 1.25rem;
+}
+.text-sm {
+  font-size: 0.9375rem; /* 15px, up from 14px */
+  line-height: 1.4rem;
+}

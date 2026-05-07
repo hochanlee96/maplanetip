@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local claude settings
+.claude/settings.local.json
+
+# reference assets (source images, not served)
+assets/

@@ -189,6 +189,18 @@ export default function Home() {
     setPureLuk(4 + Math.max(0, totalAP - intSpend));
   }, [characterLevel]);
 
+  const handleOptimizeLuk = useCallback(() => {
+    if (!overLukInfo) return;
+    if (!overLukInfo.hasLukShortage && overLukInfo.overLuk > 0) {
+      setPureInt(overLukInfo.optPureInt);
+      setPureLuk(overLukInfo.optPureLuk);
+    } else if (overLukInfo.hasLukShortage && overLukInfo.additionalLukNeeded > 0) {
+      const needed = overLukInfo.additionalLukNeeded;
+      setPureLuk(overLukInfo.minLukToEquipAll);
+      setPureInt((prev) => Math.max(13, prev - needed));
+    }
+  }, [overLukInfo]);
+
   const handlePureLukChange = useCallback((newLuk: number) => {
     setPureLuk(newLuk);
     const totalAP = calcTotalAP(characterLevel);
@@ -217,6 +229,11 @@ export default function Home() {
     } else {
       libraryStore.save(item);
     }
+    setLibraryItems(libraryStore.load());
+  }, []);
+
+  const removeFromLibrary = useCallback((id: string) => {
+    libraryStore.remove(id);
     setLibraryItems(libraryStore.load());
   }, []);
 
@@ -399,6 +416,29 @@ export default function Home() {
                 </div>
               );
             })()}
+            {overLukInfo && (() => {
+              if (!overLukInfo.hasLukShortage && overLukInfo.overLuk > 0) {
+                return (
+                  <button
+                    onClick={handleOptimizeLuk}
+                    className="text-xs px-2 py-0.5 rounded border border-sky-500/40 text-sky-400 hover:bg-sky-500/10 transition-colors self-start"
+                  >
+                    럭 최적화 (오버럭 {overLukInfo.overLuk} → INT)
+                  </button>
+                );
+              }
+              if (overLukInfo.hasLukShortage && overLukInfo.additionalLukNeeded > 0) {
+                return (
+                  <button
+                    onClick={handleOptimizeLuk}
+                    className="text-xs px-2 py-0.5 rounded border border-orange-500/40 text-orange-400 hover:bg-orange-500/10 transition-colors self-start"
+                  >
+                    럭 최적화 (INT → LUK +{overLukInfo.additionalLukNeeded})
+                  </button>
+                );
+              }
+              return null;
+            })()}
             <div>
               <p className="text-xs text-muted-foreground mb-2">스킬 버프</p>
               <SkillBuffPanel
@@ -415,7 +455,7 @@ export default function Home() {
 
         <div className="flex flex-col lg:flex-row gap-6 items-start">
           {/* Avatar window */}
-          <div className="space-y-4">
+          <div className="flex-1 min-w-0 space-y-4">
             <div>
               <h2 className="text-sm font-semibold text-muted-foreground mb-3 flex items-center gap-1.5">
                 <span>🎽</span>
@@ -426,6 +466,7 @@ export default function Home() {
                 items={items}
                 result={result}
                 savedIds={savedIds}
+                blockedCategories={blockedCategories}
                 onSlotClick={openAddDialog}
                 onItemClick={openEditDialog}
                 onItemRemove={removeItem}
@@ -447,7 +488,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Item cards — full width below */}
+        {/* Item cards — full width below, sorted by equip order */}
         {items.length > 0 && (
           <>
             <Separator />
@@ -455,25 +496,37 @@ export default function Home() {
               <h2 className="text-sm font-semibold text-muted-foreground mb-3 flex items-center gap-1.5">
                 <span>🎒</span>
                 <span>장착 아이템</span>
-                <span className="text-xs font-normal">({items.length}개)</span>
+                <span className="text-xs font-normal text-muted-foreground/60">
+                  착용 {result.equippedIds.size}/{items.filter(i => !result.conflictIds.has(i.id)).length}
+                  {result.conflictIds.size > 0 && ` · 충돌 ${result.conflictIds.size}`}
+                </span>
               </h2>
               <div className="space-y-2">
-                {items.map((item) => {
-                  const r = equipResultById.get(item.id);
-                  return (
-                    <ItemCard
-                      key={item.id}
-                      item={item}
-                      equipped={r ? r.canEquip : null}
-                      isConflict={result.conflictIds.has(item.id)}
-                      equipOrder={r?.order}
-                      effectiveLuk={r?.effectiveLukAtCheck}
-                      onEdit={() => openEditDialog(item)}
-                      onRemove={() => removeItem(item.id)}
-                      onSave={() => saveItemToLibrary(item)}
-                    />
-                  );
-                })}
+                {[...items]
+                  .sort((a, b) => {
+                    const aConflict = result.conflictIds.has(a.id);
+                    const bConflict = result.conflictIds.has(b.id);
+                    if (aConflict !== bConflict) return aConflict ? 1 : -1;
+                    const aOrder = equipResultById.get(a.id)?.order ?? Infinity;
+                    const bOrder = equipResultById.get(b.id)?.order ?? Infinity;
+                    return aOrder - bOrder;
+                  })
+                  .map((item) => {
+                    const r = equipResultById.get(item.id);
+                    return (
+                      <ItemCard
+                        key={item.id}
+                        item={item}
+                        equipped={r ? r.canEquip : null}
+                        isConflict={result.conflictIds.has(item.id)}
+                        equipOrder={r?.order}
+                        effectiveLuk={r?.effectiveLukAtCheck}
+                        onEdit={() => openEditDialog(item)}
+                        onRemove={() => removeItem(item.id)}
+                        onSave={() => saveItemToLibrary(item)}
+                      />
+                    );
+                  })}
               </div>
             </div>
           </>
@@ -489,6 +542,8 @@ export default function Home() {
         onClose={closeDialog}
         onAdd={addItem}
         onUpdate={(updated) => updateItem(updated.id, updated)}
+        onRemove={removeItem}
+        onRemoveFromLibrary={removeFromLibrary}
         libraryItems={libraryItems}
         blockedCategories={blockedCategories}
         defaultCategory={dialogCategory}

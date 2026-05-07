@@ -28,19 +28,9 @@ function Row({ label, value, highlight, sub }: { label: string; value: string; h
 }
 
 export function ResultPanel({ result, overLukInfo, marginalInfo }: ResultPanelProps) {
-  const { equipResults, hapmaBreakdown: b, equippedIds, conflictIds } = result;
+  const { hapmaBreakdown: b } = result;
 
   const fmt = (n: number, d = 2) => (Number.isInteger(n) ? n.toLocaleString() : n.toFixed(d));
-
-  // Sort by착용 순서 (필요LUK ascending, unequipped at end)
-  const sortedByOrder = [...equipResults].sort((a, b) => {
-    if (conflictIds.has(a.item.id)) return 1;
-    if (conflictIds.has(b.item.id)) return -1;
-    return a.order - b.order;
-  });
-
-  const equippedCount = equippedIds.size;
-  const totalValid = equipResults.filter((r) => !conflictIds.has(r.item.id)).length;
 
   return (
     <div className="space-y-4">
@@ -113,7 +103,7 @@ export function ResultPanel({ result, overLukInfo, marginalInfo }: ResultPanelPr
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground/50 mt-2">각 수치는 선형 — N배 추론 가능</p>
+            <p className="text-xs text-muted-foreground/50 mt-2">각 수치는 선형 — N배 추론 가능</p>
           </CardContent>
         </Card>
       )}
@@ -170,7 +160,7 @@ export function ResultPanel({ result, overLukInfo, marginalInfo }: ResultPanelPr
                   </div>
                   <Separator />
                   <div className="space-y-0.5">
-                    <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wide">스탯 초기화 후 재분배 시</p>
+                    <p className="text-xs text-muted-foreground/60 uppercase tracking-wide">스탯 초기화 후 재분배 시</p>
                     <Row label="순럭" value={String(overLukInfo.optPureLuk)} sub />
                     <Row label="순인트" value={`${overLukInfo.optPureInt} (+${overLukInfo.overLuk})`} sub />
                   </div>
@@ -184,47 +174,6 @@ export function ResultPanel({ result, overLukInfo, marginalInfo }: ResultPanelPr
         )
       )}
 
-      {/* 착용 순서 */}
-      <Card>
-        <CardHeader className="pb-1 pt-3 px-4">
-          <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center justify-between">
-            <span>착용 순서 (LUK 낮은 순)</span>
-            <span className="font-normal normal-case">{equippedCount}/{totalValid}</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="px-4 pb-3">
-          {sortedByOrder.length === 0 ? (
-            <p className="text-xs text-muted-foreground">아이템을 추가하세요</p>
-          ) : (
-            <div className="space-y-1">
-              {sortedByOrder.map((r) => {
-                const conflict = conflictIds.has(r.item.id);
-                return (
-                  <div key={r.item.id} className="flex items-center gap-2 text-sm">
-                    <span className={cn(
-                      'text-xs w-5 text-center font-mono shrink-0',
-                      conflict ? 'text-yellow-500' : r.canEquip ? 'text-[var(--equipped)]' : 'text-[var(--unequipped)]',
-                    )}>
-                      {conflict ? '!' : r.canEquip ? r.order : '✗'}
-                    </span>
-                    <span className={cn('flex-1 truncate', !r.canEquip && 'text-muted-foreground', conflict && 'text-yellow-500')}>
-                      {r.item.name || r.item.category}
-                    </span>
-                    {!conflict && r.requiredLuk > 0 && (
-                      <span className="text-xs text-muted-foreground shrink-0">
-                        LUK {r.requiredLuk} / {Math.floor(r.effectiveLukAtCheck)}
-                      </span>
-                    )}
-                    {conflict && (
-                      <span className="text-xs text-yellow-500 shrink-0">충돌</span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </CardContent>
-      </Card>
     </div>
   );
 }

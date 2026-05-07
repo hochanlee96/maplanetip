@@ -50,20 +50,35 @@ function getPotentialIsPct(key: string, label: string): boolean {
 
 // ── Numeric input ──────────────────────────────────────────────────────────────
 function NumInput({
-  value, onChange, className, placeholder,
-}: { value: number; onChange: (v: number) => void; className?: string; placeholder?: string }) {
+  value, onChange, className, placeholder, step = 1,
+}: { value: number; onChange: (v: number) => void; className?: string; placeholder?: string; step?: number }) {
   return (
-    <input
-      type="number"
-      value={value === 0 ? '' : value}
-      placeholder={placeholder ?? '0'}
-      onChange={(e) => onChange(Number(e.target.value) || 0)}
-      className={cn(
-        'h-7 text-sm text-right px-2 border border-input rounded-md bg-transparent focus:outline-none focus:ring-1 focus:ring-ring',
-        '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none',
-        className,
-      )}
-    />
+    <div className={cn('relative', className)}>
+      <input
+        type="number"
+        value={value === 0 ? '' : value}
+        placeholder={placeholder ?? '0'}
+        onChange={(e) => onChange(Number(e.target.value) || 0)}
+        className={cn(
+          'w-full h-7 text-sm text-right pr-[22px] pl-2 border border-input rounded-md bg-transparent focus:outline-none focus:ring-1 focus:ring-ring',
+          '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none',
+        )}
+      />
+      <div className="absolute right-0 top-0 bottom-0 flex flex-col border-l border-input w-[18px]">
+        <button
+          type="button"
+          tabIndex={-1}
+          onMouseDown={(e) => { e.preventDefault(); onChange(value + step); }}
+          className="flex-1 flex items-center justify-center text-[8px] text-muted-foreground hover:text-foreground hover:bg-accent rounded-tr-md transition-colors leading-none"
+        >▲</button>
+        <button
+          type="button"
+          tabIndex={-1}
+          onMouseDown={(e) => { e.preventDefault(); onChange(value - step); }}
+          className="flex-1 flex items-center justify-center text-[8px] text-muted-foreground hover:text-foreground hover:bg-accent rounded-br-md transition-colors leading-none"
+        >▼</button>
+      </div>
+    </div>
   );
 }
 
@@ -73,6 +88,8 @@ interface AddItemDialogProps {
   onClose: () => void;
   onAdd: (item: ItemData) => void;
   onUpdate?: (item: ItemData) => void;
+  onRemove?: (id: string) => void;
+  onRemoveFromLibrary?: (id: string) => void;
   libraryItems: LibraryItem[];
   blockedCategories: ItemCategory[];
   defaultCategory?: ItemCategory;
@@ -80,7 +97,7 @@ interface AddItemDialogProps {
 }
 
 export function AddItemDialog({
-  open, onClose, onAdd, onUpdate, libraryItems, blockedCategories, defaultCategory, editItem,
+  open, onClose, onAdd, onUpdate, onRemove, onRemoveFromLibrary, libraryItems, blockedCategories, defaultCategory, editItem,
 }: AddItemDialogProps) {
   const isEditMode = editItem != null;
   const [tab, setTab] = useState<'new' | 'library'>('new');
@@ -169,7 +186,7 @@ export function AddItemDialog({
       ...prev,
       name: mi.itemName,
       maplelandCode: mi.itemCode,
-      imageUrl: `https://maplestory.io/api/GMS/62/item/${mi.itemCode}/icon`,
+      imageUrl: mi.imageUrl ?? `https://maplestory.io/api/GMS/62/item/${mi.itemCode}/icon`,
       requiredLuk: mi.stats?.reqLUK ?? prev.requiredLuk,
       reqLevelEquip: mi.stats?.reqLevelEquip,
       basicStats,
@@ -361,7 +378,7 @@ export function AddItemDialog({
                         className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent transition-colors text-left"
                       >
                         <Image
-                          src={`https://maplestory.io/api/GMS/62/item/${item.itemCode}/icon`}
+                          src={item.imageUrl ?? `https://maplestory.io/api/GMS/62/item/${item.itemCode}/icon`}
                           alt={item.itemName} width={24} height={24}
                           className="object-contain shrink-0" unoptimized
                         />
@@ -406,7 +423,7 @@ export function AddItemDialog({
                   />
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground/60">* 필요 LUK은 착용 순서 계산에 사용됩니다</p>
+              <p className="text-xs text-muted-foreground/60">* 필요 LUK은 착용 순서 계산에 사용됩니다</p>
             </div>
 
             {/* ── 기본 옵션 ── */}
@@ -596,37 +613,49 @@ export function AddItemDialog({
                 <span>다른 아이템 검색</span>
               </button>
             )}
-            {libraryItems.length === 0 ? (
+            {(isEditMode ? libraryItems.filter((i) => i.category === editItem!.category) : libraryItems).length === 0 ? (
               <div className="py-8 text-center text-muted-foreground text-sm">
-                저장된 아이템이 없습니다.
+                {isEditMode
+                  ? `저장된 ${editItem!.category} 아이템이 없습니다.`
+                  : '저장된 아이템이 없습니다.'}
               </div>
             ) : (
               <ScrollArea className="flex-1">
                 <div className="space-y-1 pr-2">
-                  {libraryItems.map((item) => {
+                  {(isEditMode ? libraryItems.filter((i) => i.category === editItem!.category) : libraryItems).map((item) => {
                     const intStat = item.basicStats.find((s) => s.key === 'incINT');
                     const intPct = item.potentials.filter((p) => p.key === 'pct_int').reduce((s, p) => s + p.value, 0);
                     return (
-                      <button
-                        key={item.id}
-                        onClick={() => handleSelectFromLibrary(item)}
-                        className="w-full flex items-center gap-3 px-3 py-2 rounded-md border border-border hover:border-[var(--gold)]/50 hover:bg-accent transition-colors text-left"
-                      >
-                        {item.imageUrl && (
-                          <Image src={item.imageUrl} alt={item.name} width={28} height={28} className="object-contain shrink-0" unoptimized />
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-medium truncate">{item.alias || item.name}</div>
-                          <div className="text-xs text-muted-foreground">
-                            {item.category}
-                            {intStat && ` · INT +${intStat.value}`}
-                            {intPct > 0 && ` · ${intPct}%`}
+                      <div key={item.id} className="flex items-center gap-1">
+                        <button
+                          onClick={() => handleSelectFromLibrary(item)}
+                          className="flex-1 flex items-center gap-3 px-3 py-2 rounded-md border border-border hover:border-[var(--gold)]/50 hover:bg-accent transition-colors text-left min-w-0"
+                        >
+                          {item.imageUrl && (
+                            <Image src={item.imageUrl} alt={item.name} width={28} height={28} className="object-contain shrink-0" unoptimized />
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <div className="text-sm font-medium truncate">{item.alias || item.name}</div>
+                            <div className="text-xs text-muted-foreground">
+                              {item.category}
+                              {intStat && ` · INT +${intStat.value}`}
+                              {intPct > 0 && ` · ${intPct}%`}
+                            </div>
                           </div>
-                        </div>
-                        {isEditMode && (
-                          <span className="text-xs text-muted-foreground shrink-0">불러오기</span>
+                          {isEditMode && (
+                            <span className="text-xs text-muted-foreground shrink-0">불러오기</span>
+                          )}
+                        </button>
+                        {onRemoveFromLibrary && (
+                          <button
+                            onClick={(e) => { e.stopPropagation(); onRemoveFromLibrary(item.id); }}
+                            className="shrink-0 w-6 h-6 flex items-center justify-center rounded text-muted-foreground/50 hover:text-destructive hover:bg-destructive/10 transition-colors"
+                            title="저장 목록에서 삭제"
+                          >
+                            ✕
+                          </button>
                         )}
-                      </button>
+                      </div>
                     );
                   })}
                 </div>
@@ -636,6 +665,15 @@ export function AddItemDialog({
         </Tabs>
 
         <DialogFooter className="pt-2">
+          {isEditMode && onRemove && (
+            <Button
+              variant="outline"
+              onClick={() => { onRemove(editItem!.id); onClose(); }}
+              className="mr-auto border-destructive/50 text-destructive hover:bg-destructive/10"
+            >
+              장착해제
+            </Button>
+          )}
           <Button variant="outline" onClick={onClose}>취소</Button>
           {tab === 'new' && (
             <Button

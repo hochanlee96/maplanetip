@@ -1,6 +1,6 @@
 {
   "fetchedAt": "2026-05-06T16:00:58.017Z",
-  "count": 2742,
+  "count": 2744,
   "items": [
     {
       "itemCode": 1402009,
@@ -36367,6 +36367,52 @@
       "version": "200",
       "itemDuplicate": false,
       "stats": null
+    },
+    {
+      "itemCode": 9900001,
+      "itemName": "고든의 마법인두",
+      "itemNameEn": "Gordon's Magic Soldering Iron",
+      "stats": {
+        "reqLevelEquip": 50,
+        "tuc": 0,
+        "category": "Pendant",
+        "overallCategory": "Equip"
+      },
+      "imageUrl": "/custom-items/고든의-마법인두.png"
+    },
+    {
+      "itemCode": 9900002,
+      "itemName": "버섯왕국 수호자의 훈장",
+      "itemNameEn": "Mushroom Kingdom Guardian's Medal",
+      "stats": {
+        "reqLevelEquip": 30,
+        "incSTR": 2,
+        "incDEX": 2,
+        "incINT": 2,
+        "incLUK": 2,
+        "incMHP": 100,
+        "incMMP": 100,
+        "tuc": 0,
+        "category": "Medal",
+        "overallCategory": "Equip"
+      },
+      "imageUrl": "/custom-items/버섯왕국-수호자의-훈장.png"
+    },
+    {
+      "itemCode": 9900003,
+      "itemName": "오로라 반지",
+      "itemNameEn": "Aurora Ring",
+      "stats": {
+        "reqLevelEquip": 0,
+        "incSTR": 1,
+        "incDEX": 1,
+        "incINT": 1,
+        "incLUK": 1,
+        "tuc": 0,
+        "category": "Ring",
+        "overallCategory": "Equip"
+      },
+      "imageUrl": "/custom-items/오로라반지.png"
     }
   ]
 }

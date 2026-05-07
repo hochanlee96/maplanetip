@@ -10,7 +10,7 @@ import {
 // ── Default images ─────────────────────────────────────────────────────────────
 
 const DEFAULT_IMAGE: Partial<Record<ItemCategory, string>> = {
-  칭호:    '/equip-defaults/칭호.png',
+  훈장:    '/equip-defaults/훈장.png',
   모자:    '/equip-defaults/모자.png',
   귀고리:  '/equip-defaults/귀고리.png',
   펜던트:  '/equip-defaults/펜던트.png',
@@ -42,7 +42,7 @@ const D = (category: ItemCategory, slotIndex = 0): ItemSlotDef => ({ kind: 'item
 const GRID: SlotDef[][] = [
   //  C1           C2             C3              C4              C5
   [E,             S('모자'),      E,              I('TICKET'),    I('TICKET')],
-  [S('칭호'),     D('얼굴장식'),  E,              S('반지', 0),   S('반지', 1)],
+  [S('훈장'),     D('얼굴장식'),  E,              S('반지', 0),   S('반지', 1)],
   [E,             D('눈장식'),    E,              S('귀고리'),    S('어깨장식')],
   [S('망토'),     S('상의'),      S('펜던트'),    S('무기'),      S('방패')],
   [S('장갑'),     S('하의'),      D('벨트'),      S('반지', 2),   S('반지', 3)],
@@ -52,7 +52,7 @@ const GRID: SlotDef[][] = [
 ];
 
 const LABEL: Partial<Record<ItemCategory, string>> = {
-  칭호: '칭호', 모자: '모자', 귀고리: '귀고리', 얼굴장식: '얼굴', 눈장식: '눈',
+  훈장: '훈장', 모자: '모자', 귀고리: '귀고리', 얼굴장식: '얼굴', 눈장식: '눈',
   펜던트: '펜던트', 반지: '반지', 벨트: '벨트', 망토: '망토', 전신: '전신',
   상의: '상의', 하의: '하의', 장갑: '장갑', 신발: '신발', 무기: '무기',
   방패: '방패', 어깨장식: '어깨',
@@ -128,7 +128,7 @@ function ItemTooltip({
       {/* 기본 옵션 */}
       {visibleStats.length > 0 && (
         <div className="border-t border-white/20 pt-1.5">
-          <div className="text-[10px] text-white/40 mb-0.5">기본 옵션</div>
+          <div className="text-xs text-white/40 mb-0.5">기본 옵션</div>
           <div className="space-y-0.5">
             {visibleStats.map((s) => (
               <div key={s.key} className={cn('text-xs', FORMULA_BASIC_KEYS.has(s.key) ? 'text-yellow-200' : 'opacity-70')}>
@@ -142,7 +142,7 @@ function ItemTooltip({
       {/* 잠재 옵션 */}
       {hasPotentials && (
         <div className="border-t border-white/20 pt-1.5">
-          <div className="text-[10px] text-white/40 mb-0.5">잠재 옵션</div>
+          <div className="text-xs text-white/40 mb-0.5">잠재 옵션</div>
           <div className="space-y-0.5">
             {item.potentials.map((p, i) => {
               const def = POTENTIAL_DEFS.find((d) => d.key === p.key);
@@ -167,21 +167,22 @@ interface SlotProps {
   canEquip?: boolean;
   isConflict?: boolean;
   isSaved?: boolean;
+  isBlocked?: boolean;
   effectiveLukAtCheck?: number;
   onClick?: () => void;
   onRemove?: () => void;
   onToggleSave?: () => void;
 }
 
-function Slot({ def, item, canEquip, isConflict, isSaved, effectiveLukAtCheck, onClick, onRemove, onToggleSave }: SlotProps) {
+function Slot({ def, item, canEquip, isConflict, isSaved, isBlocked, effectiveLukAtCheck, onClick, onRemove, onToggleSave }: SlotProps) {
   if (def.kind === 'empty') {
-    return <div className="w-[52px] h-[52px]" />;
+    return <div className="w-[76px] h-[76px]" />;
   }
 
   if (def.kind === 'inactive') {
     return (
-      <div className="w-[52px] h-[52px] rounded border border-border/30 bg-muted/20 flex items-end justify-start p-0.5">
-        <span className="text-[9px] text-muted-foreground/40 leading-tight">{def.label}</span>
+      <div className="w-[76px] h-[76px] rounded border border-border/30 bg-muted/20 flex items-end justify-start p-0.5">
+        <span className="text-xs text-muted-foreground/40 leading-tight">{def.label}</span>
       </div>
     );
   }
@@ -194,19 +195,30 @@ function Slot({ def, item, canEquip, isConflict, isSaved, effectiveLukAtCheck, o
   // Disabled slot (미구현 부위)
   if (def.disabled) {
     return (
-      <div className="w-[52px] h-[52px] rounded border border-border/30 bg-muted/20 relative overflow-hidden flex items-center justify-center cursor-not-allowed">
+      <div className="w-[76px] h-[76px] rounded border border-border/30 bg-muted/20 relative overflow-hidden flex items-center justify-center cursor-not-allowed">
         {defaultImg && (
-          <Image src={defaultImg} alt={def.category} width={40} height={40} className="object-contain opacity-25" unoptimized />
+          <Image src={defaultImg} alt={def.category} width={58} height={58} className="object-contain opacity-25" unoptimized />
         )}
         {!defaultImg && (
-          <span className="text-[9px] text-muted-foreground/30 select-none">{LABEL[def.category]}</span>
+          <span className="text-xs text-muted-foreground/30 select-none">{LABEL[def.category]}</span>
         )}
       </div>
     );
   }
 
+  // Contextually blocked empty slot (e.g. 하의 when 전신 is equipped)
+  if (!item && isBlocked) {
+    return (
+      <div className="w-[76px] h-[76px] rounded border border-dashed border-orange-500/25 bg-orange-500/5 flex items-center justify-center cursor-not-allowed">
+        <span className="text-xs text-muted-foreground/30 text-center leading-tight px-1 select-none">
+          {LABEL[def.category] ?? def.category}
+        </span>
+      </div>
+    );
+  }
+
   const slotContent = (
-    <div className="relative group w-[52px] h-[52px]">
+    <div className="relative group w-[76px] h-[76px]">
       <button
         onClick={onClick}
         className={cn(
@@ -217,12 +229,12 @@ function Slot({ def, item, canEquip, isConflict, isSaved, effectiveLukAtCheck, o
         )}
       >
         {displayImg ? (
-          <Image src={displayImg} alt={item!.alias || item!.name} width={40} height={40} className="object-contain" unoptimized />
+          <Image src={displayImg} alt={item!.alias || item!.name} width={58} height={58} className="object-contain" unoptimized />
         ) : item && defaultImg ? (
           // item equipped but no imageUrl (not in DB) → show default at normal opacity
-          <Image src={defaultImg} alt={def.category} width={40} height={40} className="object-contain opacity-80" unoptimized />
+          <Image src={defaultImg} alt={def.category} width={58} height={58} className="object-contain opacity-80" unoptimized />
         ) : (
-          <span className="text-[9px] text-muted-foreground/50 text-center leading-tight px-0.5 select-none">
+          <span className="text-xs text-muted-foreground/50 text-center leading-tight px-1 select-none">
             {LABEL[def.category] ?? def.category}
           </span>
         )}
@@ -235,7 +247,7 @@ function Slot({ def, item, canEquip, isConflict, isSaved, effectiveLukAtCheck, o
         <button
           onClick={(e) => { e.stopPropagation(); onToggleSave(); }}
           className={cn(
-            'absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-background/80 border transition-colors z-10 flex items-center justify-center',
+            'absolute top-1 left-1 w-5 h-5 rounded-full bg-background/80 border transition-colors z-10 flex items-center justify-center',
             isSaved
               ? 'border-[var(--gold)]/60 text-[var(--gold)]'
               : 'border-border/60 text-muted-foreground/50 hidden group-hover:flex hover:text-[var(--gold)] hover:border-[var(--gold)]/40',
@@ -250,7 +262,7 @@ function Slot({ def, item, canEquip, isConflict, isSaved, effectiveLukAtCheck, o
       {item && onRemove && (
         <button
           onClick={(e) => { e.stopPropagation(); onRemove(); }}
-          className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-background/80 border border-border/60 text-muted-foreground hover:text-[var(--unequipped)] hover:border-[var(--unequipped)]/60 hidden group-hover:flex items-center justify-center transition-colors z-10"
+          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-background/80 border border-border/60 text-muted-foreground hover:text-[var(--unequipped)] hover:border-[var(--unequipped)]/60 hidden group-hover:flex items-center justify-center transition-colors z-10"
           style={{ fontSize: '9px', lineHeight: 1 }}
         >
           ✕
@@ -263,7 +275,7 @@ function Slot({ def, item, canEquip, isConflict, isSaved, effectiveLukAtCheck, o
 
   return (
     <Tooltip>
-      <TooltipTrigger render={<div className="w-[52px] h-[52px]" />}>
+      <TooltipTrigger render={<div className="w-[76px] h-[76px]" />}>
         {slotContent}
       </TooltipTrigger>
       <TooltipContent
@@ -288,6 +300,7 @@ interface AvatarEquipWindowProps {
   items: ItemData[];
   result: CalculationResult;
   savedIds: Set<string>;
+  blockedCategories: ItemCategory[];
   onSlotClick: (category: ItemCategory, slotIndex: number) => void;
   onItemClick: (item: ItemData) => void;
   onItemRemove: (id: string) => void;
@@ -295,16 +308,17 @@ interface AvatarEquipWindowProps {
   onSaveAll: () => void;
 }
 
-export function AvatarEquipWindow({ items, result, savedIds, onSlotClick, onItemClick, onItemRemove, onItemToggleSave, onSaveAll }: AvatarEquipWindowProps) {
+export function AvatarEquipWindow({ items, result, savedIds, blockedCategories, onSlotClick, onItemClick, onItemRemove, onItemToggleSave, onSaveAll }: AvatarEquipWindowProps) {
   const equipResultById = new Map(result.equipResults.map((r) => [r.item.id, r]));
   const unsavedCount = items.filter((i) => !savedIds.has(i.id)).length;
+  const blockedSet = new Set(blockedCategories);
 
   return (
     <TooltipProvider delay={300}>
       <div className="inline-flex flex-col gap-0.5">
         <div className="p-2 rounded-lg border border-border bg-card/60">
           {GRID.map((row, ri) => (
-            <div key={ri} className={cn('flex gap-0.5', ri > 0 && 'mt-0.5')}>
+            <div key={ri} className={cn('flex gap-1', ri > 0 && 'mt-1')}>
               {row.map((def, ci) => {
                 if (def.kind !== 'item') {
                   return <Slot key={ci} def={def} />;
@@ -312,6 +326,7 @@ export function AvatarEquipWindow({ items, result, savedIds, onSlotClick, onItem
 
                 const item = getItemForSlot(items, def);
                 const equipResult = item ? equipResultById.get(item.id) : undefined;
+                const slotBlocked = !def.disabled && !item && blockedSet.has(def.category);
 
                 return (
                   <Slot
@@ -321,9 +336,10 @@ export function AvatarEquipWindow({ items, result, savedIds, onSlotClick, onItem
                     canEquip={equipResult?.canEquip}
                     isConflict={item ? result.conflictIds.has(item.id) : false}
                     isSaved={item ? savedIds.has(item.id) : false}
+                    isBlocked={slotBlocked}
                     effectiveLukAtCheck={equipResult?.effectiveLukAtCheck}
                     onClick={() => {
-                      if (def.disabled) return;
+                      if (def.disabled || slotBlocked) return;
                       if (item) onItemClick(item);
                       else onSlotClick(def.category, def.slotIndex);
                     }}

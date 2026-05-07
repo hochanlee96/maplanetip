@@ -47,7 +47,6 @@ export function ItemCard({
   if (intStat?.value) summaryParts.push(`INT +${intStat.value}`);
   if (madStat?.value) summaryParts.push(`마력 +${madStat.value}`);
   if (pctInt > 0) summaryParts.push(`INT ${pctInt}%`);
-  if (item.requiredLuk > 0) summaryParts.push(`필요LUK ${item.requiredLuk}`);
 
   return (
     <div
@@ -85,9 +84,13 @@ export function ItemCard({
           {statusLabel}
         </span>
 
-        {!isConflict && equipped !== null && effectiveLuk !== undefined && (
-          <span className="text-xs text-muted-foreground shrink-0 hidden sm:block">
-            LUK {Math.floor(effectiveLuk)}
+        {!isConflict && item.requiredLuk > 0 && effectiveLuk !== undefined && (
+          <span className="text-xs shrink-0 text-right leading-tight hidden sm:block">
+            <span className="text-muted-foreground">필요 {item.requiredLuk}</span>
+            <span className="mx-1 text-muted-foreground/40">/</span>
+            <span className={equipped === true ? 'text-[var(--equipped)]' : 'text-[var(--unequipped)]'}>
+              확보 {Math.floor(effectiveLuk)}
+            </span>
           </span>
         )}
 
@@ -101,7 +104,7 @@ export function ItemCard({
           {/* Requirements */}
           {(item.reqLevelEquip != null || item.requiredLuk > 0) && (
             <div>
-              <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wide mb-1">요구 조건</p>
+              <p className="text-xs font-semibold text-muted-foreground/60 uppercase tracking-wide mb-1">요구 조건</p>
               <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
                 {item.reqLevelEquip != null && <span>레벨 {item.reqLevelEquip}</span>}
                 {item.requiredLuk > 0 && <span>LUK {item.requiredLuk}</span>}
@@ -112,7 +115,7 @@ export function ItemCard({
           {/* Basic stats */}
           {item.basicStats.length > 0 && (
             <div>
-              <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wide mb-1">기본 옵션</p>
+              <p className="text-xs font-semibold text-muted-foreground/60 uppercase tracking-wide mb-1">기본 옵션</p>
               <div className="space-y-0.5">
                 {item.basicStats.map((s) => (
                   <div key={s.key} className="flex justify-between text-xs">
@@ -131,7 +134,7 @@ export function ItemCard({
           {/* Potentials */}
           {item.potentials.length > 0 && (
             <div>
-              <p className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wide mb-1">잠재 옵션</p>
+              <p className="text-xs font-semibold text-muted-foreground/60 uppercase tracking-wide mb-1">잠재 옵션</p>
               <div className="space-y-0.5">
                 {item.potentials.map((p, i) => {
                   const isPct = POTENTIAL_DEFS.find((d) => d.key === p.key)?.pct ?? p.label.endsWith('%');

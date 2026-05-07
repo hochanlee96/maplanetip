@@ -1,6 +1,6 @@
 // ── Categories ────────────────────────────────────────────────────────────────
 export const ALL_CATEGORIES = [
-  '칭호', '모자', '귀고리', '얼굴장식', '눈장식',
+  '훈장', '모자', '귀고리', '얼굴장식', '눈장식',
   '펜던트', '반지', '벨트', '망토', '전신',
   '상의', '하의', '장갑', '신발', '무기', '방패', '어깨장식',
 ] as const;
@@ -16,7 +16,7 @@ export interface CategoryConfig {
 }
 
 export const CATEGORY_CONFIG: Record<ItemCategory, CategoryConfig> = {
-  칭호:    { icon: '🏷', maxCount: 1, hasPotential: false, hasMagicAtk: false, conflicts: [] },
+  훈장:    { icon: '🏷', maxCount: 1, hasPotential: false, hasMagicAtk: false, conflicts: [] },
   모자:    { icon: '🎩', maxCount: 1, hasPotential: true,  hasMagicAtk: false, conflicts: [] },
   귀고리:  { icon: '💎', maxCount: 1, hasPotential: true,  hasMagicAtk: false, conflicts: [] },
   얼굴장식:{ icon: '🎭', maxCount: 1, hasPotential: true,  hasMagicAtk: false, conflicts: [] },
@@ -228,4 +228,5 @@ export interface MaplelandItem {
   itemName: string;
   itemNameEn: string;
   stats?: ItemStats | null;
+  imageUrl?: string;
 }

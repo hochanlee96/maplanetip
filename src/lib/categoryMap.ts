@@ -21,7 +21,7 @@ export const ENGLISH_TO_KOREAN: Record<string, ItemCategory> = {
   Pendant: '펜던트',
   Ring: '반지',
   Shield: '방패',
-  Medal: '칭호',
+  Medal: '훈장',
   'One-Handed Sword': '무기',
   'One-Handed Axe': '무기',
   'One-Handed BW': '무기',
@@ -59,7 +59,7 @@ export const KOREAN_TO_ENGLISH: Partial<Record<ItemCategory, string[]>> = {
   펜던트: ['Pendant'],
   반지: ['Ring'],
   방패: ['Shield'],
-  칭호: ['Medal'],
+  훈장: ['Medal'],
   어깨장식: ['Shoulder Decoration'],
   무기: [
     'One-Handed Sword', 'One-Handed Axe', 'One-Handed BW', 'One-Handed Blunt Weapon',

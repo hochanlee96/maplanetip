@@ -7,16 +7,45 @@ const KEYS = {
   version: 'maplanetip_version',
 } as const;
 
-const CURRENT_VERSION = 'v3';
+const CURRENT_VERSION = 'v4';
+
+function migrateItem(item: ItemData): ItemData {
+  if ((item.category as string) === '칭호') return { ...item, category: '훈장' };
+  return item;
+}
 
 function ensureVersion() {
   if (typeof window === 'undefined') return;
-  if (localStorage.getItem(KEYS.version) !== CURRENT_VERSION) {
+  const stored = localStorage.getItem(KEYS.version);
+  if (stored === CURRENT_VERSION) return;
+
+  if (stored === 'v3') {
+    // Migrate 칭호 → 훈장 in current state and builds
+    try {
+      const cur = localStorage.getItem(KEYS.current);
+      if (cur) {
+        const parsed = JSON.parse(cur);
+        if (parsed.items) parsed.items = parsed.items.map(migrateItem);
+        localStorage.setItem(KEYS.current, JSON.stringify(parsed));
+      }
+      const lib = localStorage.getItem(KEYS.library);
+      if (lib) {
+        const parsed: ItemData[] = JSON.parse(lib);
+        localStorage.setItem(KEYS.library, JSON.stringify(parsed.map(migrateItem)));
+      }
+      const blds = localStorage.getItem(KEYS.builds);
+      if (blds) {
+        const parsed: Build[] = JSON.parse(blds);
+        parsed.forEach((b) => { b.items = b.items.map(migrateItem); });
+        localStorage.setItem(KEYS.builds, JSON.stringify(parsed));
+      }
+    } catch { /* ignore */ }
+  } else {
     localStorage.removeItem(KEYS.current);
     localStorage.removeItem(KEYS.builds);
     localStorage.removeItem(KEYS.library);
-    localStorage.setItem(KEYS.version, CURRENT_VERSION);
   }
+  localStorage.setItem(KEYS.version, CURRENT_VERSION);
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
