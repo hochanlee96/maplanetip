@@ -11,14 +11,15 @@ export async function GET(req: NextRequest) {
   const cat = req.nextUrl.searchParams.get('cat') ?? '';
   if (!q) return NextResponse.json([]);
 
+  // cat may be comma-separated (e.g. "상의,전신")
   const catFilter = cat && cat !== '전체'
-    ? (KOREAN_TO_ENGLISH[cat as ItemCategory] ?? null)
+    ? cat.split(',').flatMap((c) => KOREAN_TO_ENGLISH[c.trim() as ItemCategory] ?? [])
     : null;
 
   const scored: { item: MaplelandItem; score: number }[] = [];
 
   for (const item of ALL_ITEMS) {
-    if (catFilter && (item.stats?.category == null || !catFilter.includes(item.stats.category))) {
+    if (catFilter && catFilter.length > 0 && (item.stats?.category == null || !catFilter.includes(item.stats.category))) {
       continue;
     }
     const score = itemMatchScore(item.itemName ?? '', item.itemNameEn ?? '', q);

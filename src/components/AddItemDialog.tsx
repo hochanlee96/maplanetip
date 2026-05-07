@@ -150,18 +150,28 @@ export function AddItemDialog({
 
   // ── Search ─────────────────────────────────────────────────────────────────
 
+  // Returns all categories to include in the search (main + conflict partners)
+  const getSearchCats = (filter: SearchFilter): ItemCategory[] => {
+    if (filter === '전체') return [];
+    const main = filter as ItemCategory;
+    const conflicts = CATEGORY_CONFIG[main]?.conflicts ?? [];
+    return [main, ...conflicts];
+  };
+
   const triggerSearch = useCallback((q: string, filter: SearchFilter) => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     if (q.length < 1) { setSearchResults([]); return; }
     debounceRef.current = setTimeout(async () => {
       try {
         const params = new URLSearchParams({ q });
-        if (filter !== '전체') params.set('cat', filter);
+        const cats = getSearchCats(filter);
+        if (cats.length > 0) params.set('cat', cats.join(','));
         const res = await fetch(`/api/items?${params}`);
         const data: MaplelandItem[] = await res.json();
         setSearchResults(data.slice(0, 20));
       } catch { setSearchResults([]); }
     }, 250);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSearch = useCallback((q: string) => {
@@ -332,6 +342,8 @@ export function AddItemDialog({
               <div className="flex flex-wrap gap-1.5">
                 {ALL_SEARCH_FILTERS.map((cat) => {
                   const blocked = cat !== '전체' && isBlocked(cat);
+                  const activeCats = getSearchCats(searchFilter);
+                  const isActive = cat === searchFilter || (cat !== '전체' && activeCats.includes(cat as ItemCategory));
                   return (
                     <button
                       key={cat}
@@ -340,7 +352,7 @@ export function AddItemDialog({
                       className={cn(
                         'text-xs px-2 py-1 rounded border transition-colors',
                         blocked && 'opacity-30 cursor-not-allowed',
-                        cat === searchFilter
+                        isActive
                           ? 'border-[var(--gold)] bg-[var(--gold)]/10 text-[var(--gold)]'
                           : 'border-border hover:border-[var(--gold)]/50',
                       )}
