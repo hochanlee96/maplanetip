@@ -36416,7 +36416,7 @@
     },
     {
       "itemCode": 1372044,
-      "itemName": "타임리스 엔리얼 티어",
+      "itemName": "타임리스 엔릴 티어",
       "itemNameEn": "Timeless Enreal Tear",
       "stats": {
         "reqLevelEquip": 118,
@@ -36427,11 +36427,12 @@
         "tuc": 7,
         "category": "Wand",
         "overallCategory": "Equip"
-      }
+      },
+      "imageUrl": "/custom-items/엔릴-티어.png"
     },
     {
       "itemCode": 1372045,
-      "itemName": "리버스 엔리얼 티어",
+      "itemName": "리버스 엔릴 티어",
       "itemNameEn": "Reverse Enreal Tear",
       "stats": {
         "reqLevelEquip": 118,
@@ -36442,11 +36443,12 @@
         "tuc": 7,
         "category": "Wand",
         "overallCategory": "Equip"
-      }
+      },
+      "imageUrl": "/custom-items/엔릴-티어.png"
     },
     {
       "itemCode": 1382057,
-      "itemName": "타임리스 에어스 핸드",
+      "itemName": "타임리스 에아스 핸드",
       "itemNameEn": "Timeless Aeas Hand",
       "stats": {
         "reqLevelEquip": 120,
@@ -36457,11 +36459,12 @@
         "tuc": 7,
         "category": "Staff",
         "overallCategory": "Equip"
-      }
+      },
+      "imageUrl": "/custom-items/에아스-핸드.png"
     },
     {
       "itemCode": 1382059,
-      "itemName": "리버스 에어스 핸드",
+      "itemName": "리버스 에아스 핸드",
       "itemNameEn": "Reverse Aeas Hand",
       "stats": {
         "reqLevelEquip": 120,
@@ -36472,7 +36475,8 @@
         "tuc": 7,
         "category": "Staff",
         "overallCategory": "Equip"
-      }
+      },
+      "imageUrl": "/custom-items/에아스-핸드.png"
     }
   ]
 }
