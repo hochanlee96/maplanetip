@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   keywords: ['메이플플래닛', '썬콜', '합마', '계산기', '법사', '스텟'],
 };
 
-const MAINTENANCE = true;
+const MAINTENANCE = false;
 
 export default function RootLayout({
   children,
