@@ -49,7 +49,7 @@ export function calculate(
   const { pureInt, pureLuk, characterLevel } = character;
   const { mapleHeroLevel, meditationLevel } = skills;
 
-  const mapleHeroPct = Math.round(mapleHeroLevel / 2);
+  const mapleHeroPct = Math.floor(mapleHeroLevel * 0.4);
 
   const conflictIds = getConflictIds(allItems);
   const validItems = allItems.filter((i) => !conflictIds.has(i.id));
@@ -108,16 +108,16 @@ export function calculate(
   const potentialFlatIntFromItems = equipped.reduce((s, i) => s + getPotentialSum(i, 'flat_int', 'flat_allstat'), 0);
   const baseInt = pureInt + basicIntFromItems + potentialFlatIntFromItems;
   const totalPctInt = equipped.reduce((s, i) => s + getPotentialSum(i, 'pct_int', 'pct_allstat'), 0);
-  const intAfterPct = baseInt * (1 + totalPctInt / 100);
+  const intAfterPct = Math.floor(baseInt * (1 + totalPctInt / 100));
 
   // 메이플 용사: 순인트에만 % 적용, 잠재% 영향 없음
-  const mapleHeroBonusInt = pureInt * (mapleHeroPct / 100);
+  const mapleHeroBonusInt = Math.floor(pureInt * (mapleHeroPct / 100));
   const intAfterMapleHero = intAfterPct + mapleHeroBonusInt;
 
   const totalMagicAtkFlat = equipped.reduce((s, i) => s + getBasicStat(i, 'incMAD'), 0);
   const hapmaBeforeMagicPct = intAfterMapleHero + totalMagicAtkFlat;
   const totalMagicAtkPct = equipped.reduce((s, i) => s + getPotentialSum(i, 'pct_mad'), 0);
-  const hapmaAfterMagicPct = hapmaBeforeMagicPct * (1 + totalMagicAtkPct / 100);
+  const hapmaAfterMagicPct = Math.floor(hapmaBeforeMagicPct * (1 + totalMagicAtkPct / 100));
 
   // 메디테이션: 최종 합마에 레벨만큼 마력 추가
   const finalHapma = hapmaAfterMagicPct + meditationLevel;

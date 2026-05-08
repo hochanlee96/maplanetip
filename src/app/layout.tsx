@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   keywords: ['메이플플래닛', '썬콜', '합마', '계산기', '법사', '스텟'],
 };
 
+const MAINTENANCE = true;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -21,7 +23,18 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko" className={`${notoSansKR.variable} dark h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {MAINTENANCE && (
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm">
+            <div className="bg-zinc-900 border border-zinc-700 rounded-2xl px-10 py-8 text-center max-w-sm mx-4 shadow-2xl">
+              <div className="text-4xl mb-4">🔧</div>
+              <h1 className="text-lg font-semibold text-white mb-2">점검 중입니다</h1>
+              <p className="text-sm text-zinc-400">현재 서비스 개선 작업 중입니다.<br />잠시 후 다시 이용해 주세요.</p>
+            </div>
+          </div>
+        )}
+        {children}
+      </body>
     </html>
   );
 }
